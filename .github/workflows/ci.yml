@@ -19,9 +19,15 @@ jobs:
         with:
           python-version: '3.8'
 
-      - name: Install dependencies
+      - name: Install system dependencies
         run: |
-          pip install apache-airflow==2.8.1 flake8
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libre2-dev
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install apache-airflow==2.8.1 flake8 pytest
 
       - name: Lint DAGs
         run: flake8 dags/
@@ -29,3 +35,11 @@ jobs:
       - name: Validate DAG imports
         run: |
           python -c "from dags import load_fake_store_dag, test_dag"
+
+      - name: Run unit tests
+        run: pytest tests/
+
+      - name: Parse DAGs with Airflow CLI
+        run: |
+          airflow db init
+          airflow dags list --subdir dags/
