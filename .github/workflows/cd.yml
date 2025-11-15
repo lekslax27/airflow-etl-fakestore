@@ -1,0 +1,18 @@
+name: Deploy DAGs to Local Airflow
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy DAGs to Airflow container
+        run: |
+          docker ps
+          docker cp dags/. airflow-webserver:/opt/airflow/dags/

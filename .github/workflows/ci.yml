@@ -1,0 +1,31 @@
+name: Airflow DAG CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.8'
+
+      - name: Install dependencies
+        run: |
+          pip install apache-airflow==2.8.1 flake8
+
+      - name: Lint DAGs
+        run: flake8 dags/
+
+      - name: Validate DAG imports
+        run: |
+          python -c "from dags import load_fake_store_dag, test_dag"
